@@ -29,6 +29,15 @@ describe('pickInitialQuestions', () => {
     expect(seen.size).toBe(15)
   })
 
+  test('prefers questions not yet shown, topping up with shown ones', () => {
+    const pool = make(6)
+    for (let run = 0; run < 100; run++) {
+      const picked = pickInitialQuestions(pool, ['q01', 'q02', 'q03']).map((q) => q.id)
+      expect(picked).toHaveLength(4)
+      expect(picked).toEqual(expect.arrayContaining(['q04', 'q05', 'q06']))
+    }
+  })
+
   test('does not mutate the input pool', () => {
     const pool = make(6)
     const copy = pool.map((q) => q.id)

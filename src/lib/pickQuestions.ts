@@ -3,8 +3,10 @@ import { pickOne, shuffle, type Rng } from './random'
 
 export const DEEP_QUESTION_COUNT = 4
 
-export function pickInitialQuestions(questions: readonly Question[], rng: Rng = Math.random): Question[] {
-  return shuffle(questions, rng).slice(0, DEEP_QUESTION_COUNT)
+export function pickInitialQuestions(questions: readonly Question[], shownIds: readonly string[] = [], rng: Rng = Math.random): Question[] {
+  const fresh = questions.filter((q) => !shownIds.includes(q.id))
+  const shown = questions.filter((q) => shownIds.includes(q.id))
+  return [...shuffle(fresh, rng), ...shuffle(shown, rng)].slice(0, DEEP_QUESTION_COUNT)
 }
 
 export function pickSwapQuestion(

@@ -13,7 +13,7 @@ export interface DeepDraft {
 }
 
 export function createDeepDraft(pool: readonly Question[], shownIds: readonly string[] = [], rng?: Rng): DeepDraft {
-  const questions = pickInitialQuestions(pool, rng)
+  const questions = pickInitialQuestions(pool, shownIds, rng)
   return {
     questions,
     answers: questions.map(() => ''),
