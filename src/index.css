@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-peach: #ffd9c7;
+  --color-peach-strong: #f7a98b;
+  --color-lavender: #e9e1fb;
+  --color-lavender-strong: #b9a6f0;
+  --color-mint: #d7f3e7;
+  --color-mint-strong: #8fd3b6;
+  --color-ink: #4a4453;
+  --color-muted: #9a93a6;
+  --color-line: #f0ecf5;
+  --font-heading: 'Mali', ui-rounded, system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans Thai Looped', system-ui, sans-serif;
+  --shadow-soft: 0 10px 40px -12px rgb(185 166 240 / 0.35), 0 4px 14px -6px rgb(247 169 139 / 0.2);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+textarea,
+input {
+  font-size: 16px;
+}
