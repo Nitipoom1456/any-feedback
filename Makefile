@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 CLASP ?= npx --yes @google/clasp
 
-.PHONY: help install env dev test build preview check config-check clasp-login clasp-push
+.PHONY: help install env dev test build preview check config-check clasp-login clasp-push release
 
 help:
 	@grep -E '^[a-z][a-z-]*:' $(MAKEFILE_LIST) | cut -d: -f1 | sed 's/^/  make /'
@@ -42,3 +42,8 @@ clasp-login:
 
 clasp-push:
 	cd apps-script && $(CLASP) push
+
+release:
+	@bash scripts/release.sh check "$(VERSION)"
+	$(MAKE) check
+	@bash scripts/release.sh tag "$(VERSION)"
