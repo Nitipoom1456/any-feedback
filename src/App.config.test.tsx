@@ -41,7 +41,7 @@ test('shows a loading screen while the Sheet is answering, then the Sheet conten
   await act(async () => respond(sheet))
   expect(screen.getByText('ทักทายจาก Sheet')).toBeInTheDocument()
   expect(screen.queryByRole('status')).toBeNull()
-  expect(screen.queryByTestId('mascot-glasses')).toBeNull()
+  expect(screen.getByTestId('mascot-glasses')).toBeInTheDocument()
 })
 
 test('shows the bundled defaults when the Sheet has not answered within the grace period', () => {

@@ -13,7 +13,7 @@ export function LoadingScreen() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
     >
-      <Mascot size={112} glasses />
+      <Mascot size={112} />
       <p className="font-heading text-lg text-ink">{t('loadingContent', { seconds: CONFIG_GRACE_MS / 1000 })}</p>
     </motion.div>
   )
