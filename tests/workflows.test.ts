@@ -72,3 +72,88 @@ describe('ci.yml', () => {
     expect(raw.split('\n').filter((line) => line.trim().startsWith('#') || / #/.test(line))).toEqual([])
   })
 })
+
+describe('release.yml', () => {
+  const { workflow, raw } = load('release.yml')
+  const jobs = Object.values(workflow.jobs)
+  const steps = allSteps(workflow)
+  const deployIndex = steps.findIndex((step) => step.uses?.startsWith('cloudflare/wrangler-action@'))
+  const deploy = steps[deployIndex]
+  const runScripts = steps.map((step) => step.run ?? '').join('\n')
+
+  test('runs only when a v* tag is pushed', () => {
+    expect(workflow.on).toEqual({ push: { tags: ['v*'] } })
+  })
+
+  test('deploys through the production environment', () => {
+    expect(jobs).toHaveLength(1)
+    const environment = jobs[0].environment
+    expect(typeof environment === 'string' ? environment : environment?.name).toBe('production')
+  })
+
+  test('grants the token read-only access to contents', () => {
+    expect(workflow.permissions).toEqual({ contents: 'read' })
+  })
+
+  test('never cancels a release that is already deploying', () => {
+    expect(workflow.concurrency).toEqual({ group: 'release', 'cancel-in-progress': false })
+  })
+
+  test('pins every action to a full commit SHA and keeps the git token out of the checkout', () => {
+    for (const step of steps.filter((s) => s.uses)) expect(step.uses).toMatch(PINNED)
+    expect(steps.find((s) => s.uses?.startsWith('actions/checkout@'))!.with).toMatchObject({ 'persist-credentials': false })
+  })
+
+  test('installs, tests and builds before deploying', () => {
+    const order = ['npm ci', 'npm test', 'npm run build'].map((command) => runIndex(steps, command))
+    expect(order.every((index) => index >= 0)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+    expect(deployIndex).toBeGreaterThan(order[2])
+  })
+
+  test('builds with the Apps Script URL from the environment variables', () => {
+    const build = steps[runIndex(steps, 'npm run build')]
+    expect(build.env).toEqual({ VITE_APPS_SCRIPT_URL: '${{ vars.VITE_APPS_SCRIPT_URL }}' })
+  })
+
+  test('stops before building when a required variable is missing or the project name is unsafe', () => {
+    const guardIndex = steps.findIndex((step) => step.run?.includes('CLOUDFLARE_PAGES_PROJECT') && step.run.includes('VITE_APPS_SCRIPT_URL'))
+    expect(guardIndex).toBeGreaterThanOrEqual(0)
+    expect(guardIndex).toBeLessThan(runIndex(steps, 'npm run build'))
+    const guard = steps[guardIndex]
+    expect(guard.env).toEqual({
+      VITE_APPS_SCRIPT_URL: '${{ vars.VITE_APPS_SCRIPT_URL }}',
+      CLOUDFLARE_PAGES_PROJECT: '${{ vars.CLOUDFLARE_PAGES_PROJECT }}',
+    })
+    expect(guard.run).toContain('^[a-z0-9-]+$')
+  })
+
+  test('checks the built bundle really contains the Apps Script URL', () => {
+    const checkIndex = steps.findIndex((step) => step.run?.includes('dist/assets/'))
+    expect(checkIndex).toBeGreaterThan(runIndex(steps, 'npm run build'))
+    expect(checkIndex).toBeLessThan(deployIndex)
+    expect(steps[checkIndex].env).toEqual({ VITE_APPS_SCRIPT_URL: '${{ vars.VITE_APPS_SCRIPT_URL }}' })
+  })
+
+  test('deploys dist to the Pages project as production with the Cloudflare secrets', () => {
+    expect(deploy.uses).toMatch(PINNED)
+    expect(deploy.with).toEqual({
+      apiToken: '${{ secrets.CLOUDFLARE_API_TOKEN }}',
+      accountId: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
+      command: 'pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main --commit-hash=${{ github.sha }}',
+    })
+  })
+
+  test('uses the secrets only in the deploy step', () => {
+    expect(raw.match(/secrets\./g)).toHaveLength(2)
+    expect(runScripts).not.toMatch(/secrets\.|\$\{\{/)
+  })
+
+  test('never puts tag names or event data into a command', () => {
+    expect(raw).not.toMatch(/github\.(ref_name|ref|head_ref|event)\b/)
+  })
+
+  test('has no comments', () => {
+    expect(raw.split('\n').filter((line) => line.trim().startsWith('#') || / #/.test(line))).toEqual([])
+  })
+})
