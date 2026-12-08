@@ -32,7 +32,7 @@ export const th = {
   skipHint: 'แตะตรงไหนก็ได้เพื่อข้าม',
   sendAnother: 'ส่งอีกฉบับ',
   tryDeep: 'ลอง Deep talk ไหม?',
-  loadingContent: 'แป๊บนึงนะ กำลังเตรียมคำถามให้…',
+  loadingContent: 'ให้เวลาคิด {seconds} วิ',
   mascotLabel: 'น้องบล็อบ มาสคอตของภูมิ',
 }
 

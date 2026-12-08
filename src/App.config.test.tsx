@@ -35,11 +35,13 @@ function renderPastLoading(url: string) {
 
 test('shows a loading screen while the Sheet is answering, then the Sheet content when it answers in time', async () => {
   render(<App configUrl="https://fast-1.example/exec" />)
-  expect(screen.getByRole('status')).toHaveTextContent('แป๊บนึงนะ กำลังเตรียมคำถามให้…')
+  expect(screen.getByRole('status')).toHaveTextContent('ให้เวลาคิด 2 วิ')
+  expect(screen.getByTestId('mascot-glasses')).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Anytime Feedback' })).toBeNull()
   await act(async () => respond(sheet))
   expect(screen.getByText('ทักทายจาก Sheet')).toBeInTheDocument()
   expect(screen.queryByRole('status')).toBeNull()
+  expect(screen.queryByTestId('mascot-glasses')).toBeNull()
 })
 
 test('shows the bundled defaults when the Sheet has not answered within the grace period', () => {

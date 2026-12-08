@@ -34,6 +34,6 @@ export const en: Dictionary = {
   skipHint: 'Tap anywhere to skip',
   sendAnother: 'Send another',
   tryDeep: 'Try Deep talk?',
-  loadingContent: 'One moment, getting your questions ready…',
+  loadingContent: 'Give me {seconds} seconds to think',
   mascotLabel: "Blob, Poom's mascot",
 }

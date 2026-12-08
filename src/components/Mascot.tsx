@@ -48,9 +48,10 @@ function useDots(enabled: boolean) {
 interface MascotProps {
   mood?: 'idle' | 'happy'
   size?: number
+  glasses?: boolean
 }
 
-export function Mascot({ mood = 'idle', size = 96 }: MascotProps) {
+export function Mascot({ mood = 'idle', size = 96, glasses = false }: MascotProps) {
   const { t } = useI18n()
   const reduced = usePrefersReducedMotion()
   const blinking = useBlink(!reduced && mood === 'idle')
@@ -111,6 +112,15 @@ export function Mascot({ mood = 'idle', size = 96 }: MascotProps) {
             <circle cx="46" cy="58" r="4.5" />
             <circle cx="74" cy="58" r="4.5" />
           </motion.g>
+        )}
+        {glasses && (
+          <g data-testid="mascot-glasses" stroke="#4A4453" strokeWidth="3" strokeLinecap="round" fill="none">
+            <circle cx="46" cy="58" r="11" fill="#FFFFFF" fillOpacity="0.3" />
+            <circle cx="74" cy="58" r="11" fill="#FFFFFF" fillOpacity="0.3" />
+            <path d="M57 57 Q60 54 63 57" />
+            <path d="M35 56 L22 51" />
+            <path d="M85 56 L98 51" />
+          </g>
         )}
         <ellipse cx="36" cy="71" rx="7.5" ry="4.5" fill="#F7A98B" opacity="0.45" />
         <ellipse cx="84" cy="71" rx="7.5" ry="4.5" fill="#F7A98B" opacity="0.45" />
