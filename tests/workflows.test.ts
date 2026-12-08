@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { parse } from 'yaml'
 
 interface Step {
+  id?: string
   name?: string
   uses?: string
   run?: string
@@ -142,6 +143,22 @@ describe('release.yml', () => {
       accountId: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}',
       command: 'pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main --commit-hash=${{ github.sha }}',
     })
+  })
+
+  test('deploys with the wrangler version locked in package-lock.json', () => {
+    const pkg = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8'))
+    const lock = JSON.parse(readFileSync(resolve(process.cwd(), 'package-lock.json'), 'utf8'))
+    expect(pkg.devDependencies.wrangler).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(lock.packages['node_modules/wrangler'].version).toBe(pkg.devDependencies.wrangler)
+    expect(lock.packages['node_modules/wrangler'].integrity).toMatch(/^sha512-/)
+    expect(deploy.with).not.toHaveProperty('wranglerVersion')
+  })
+
+  test('fails the run unless Cloudflare reports the upload as the production deployment', () => {
+    expect(deploy.id).toBe('deploy')
+    const verify = steps[deployIndex + 1]
+    expect(verify.env).toEqual({ PAGES_ENVIRONMENT: '${{ steps.deploy.outputs.pages-environment }}' })
+    expect(verify.run).toContain('"$PAGES_ENVIRONMENT" == production')
   })
 
   test('uses the secrets only in the deploy step', () => {

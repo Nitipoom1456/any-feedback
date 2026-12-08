@@ -144,4 +144,17 @@ describe('scripts/release.sh', () => {
     expect(git(work, 'rev-parse', 'v1.0.0^{commit}')).toBe(git(work, 'rev-parse', 'HEAD'))
     expect(git(remote, 'rev-parse', 'v1.0.0^{commit}')).toBe(git(work, 'rev-parse', 'HEAD'))
   })
+
+  test('a rejected push removes the local tag so the release can be retried', () => {
+    const { work, remote } = setup()
+    const hook = join(remote, 'hooks', 'pre-receive')
+    writeFileSync(hook, '#!/bin/sh\nexit 1\n', { mode: 0o755 })
+    const failed = release(work, 'tag', 'v1.0.0')
+    expect(failed.status).not.toBe(0)
+    expect(failed.stderr).toContain('nothing was released')
+    expect(git(work, 'tag', '--list')).toBe('')
+    rmSync(hook)
+    expect(release(work, 'tag', 'v1.0.0').status).toBe(0)
+    expect(git(remote, 'rev-parse', 'v1.0.0^{commit}')).toBe(git(work, 'rev-parse', 'HEAD'))
+  })
 })

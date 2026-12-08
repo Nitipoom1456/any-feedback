@@ -20,6 +20,9 @@ git fetch --quiet origin main
 
 if [[ $mode == tag ]]; then
   git tag -a "$version" -m "Release $version"
-  git push --quiet origin "$version"
+  git push --quiet origin "refs/tags/$version" || {
+    git tag -d "$version" > /dev/null
+    fail "push of $version failed; nothing was released"
+  }
   echo "Pushed $version: GitHub Actions is deploying it to production."
 fi
