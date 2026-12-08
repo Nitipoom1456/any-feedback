@@ -1,7 +1,6 @@
 import type { Dictionary } from './th'
 
 export const en: Dictionary = {
-  loading: 'Loading…',
   langToggleLabel: 'Language',
   modeLabel: 'Mode',
   modeQuick: 'Quick ⚡',

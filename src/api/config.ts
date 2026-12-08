@@ -3,7 +3,7 @@ import type { NamePools, NameWord, Prompt, Question, Settings, SiteConfig } from
 import { textLength } from '../lib/textLength'
 import { LIMITS } from '../lib/validation'
 
-export const CONFIG_TIMEOUT_MS = 5000
+export const CONFIG_TIMEOUT_MS = 15000
 
 interface FetchOptions {
   fetchImpl?: typeof fetch

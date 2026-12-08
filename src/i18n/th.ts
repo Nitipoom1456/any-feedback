@@ -1,5 +1,4 @@
 export const th = {
-  loading: 'กำลังโหลด…',
   langToggleLabel: 'ภาษา',
   modeLabel: 'โหมด',
   modeQuick: 'Quick ⚡',

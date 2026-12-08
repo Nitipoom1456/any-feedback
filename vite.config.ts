@@ -9,6 +9,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    env: { VITE_APPS_SCRIPT_URL: '' },
     include: ['src/**/*.test.{ts,tsx}', 'apps-script/**/*.test.ts'],
   },
 })

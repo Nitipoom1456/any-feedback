@@ -50,14 +50,14 @@ describe('fetchConfig', () => {
     expect(await fetchConfig('https://x/exec', { fetchImpl: respond({ ok: true, questions: 'nope' }) })).toBe(defaults)
   })
 
-  test('gives up after 5 seconds and uses defaults', async () => {
+  test('waits up to 15 seconds for a slow Sheet before giving up', async () => {
     vi.useFakeTimers()
     const fetchImpl = vi.fn(
       (_url: string | URL | Request, init?: RequestInit) =>
         new Promise<Response>((_, reject) => init!.signal!.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))),
     )
     const pending = fetchConfig('https://x/exec', { fetchImpl })
-    await vi.advanceTimersByTimeAsync(4999)
+    await vi.advanceTimersByTimeAsync(14999)
     let settled = false
     pending.then(() => (settled = true))
     await Promise.resolve()

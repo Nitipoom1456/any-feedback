@@ -24,8 +24,13 @@ type Submit = (payload: Payload) => Promise<SubmitResult>
 
 const defaultSubmit: Submit = (payload) => submitFeedback(APPS_SCRIPT_URL, payload)
 
-export default function App({ submit = defaultSubmit }: { submit?: Submit }) {
-  const config = useSiteConfig()
+interface AppProps {
+  submit?: Submit
+  configUrl?: string
+}
+
+export default function App({ submit = defaultSubmit, configUrl = APPS_SCRIPT_URL }: AppProps) {
+  const config = useSiteConfig(configUrl)
   const [lang, setLang] = useState<Lang>('th')
 
   useEffect(() => {
@@ -37,21 +42,11 @@ export default function App({ submit = defaultSubmit }: { submit?: Submit }) {
       <MotionConfig reducedMotion="user">
         <div className="min-h-dvh bg-white px-4 py-6 sm:py-12">
           <div className="mx-auto flex w-full max-w-md flex-col gap-5">
-            {config ? <Shell config={config} submit={submit} onLangChange={setLang} /> : <Loading />}
+            <Shell config={config} submit={submit} onLangChange={setLang} />
           </div>
         </div>
       </MotionConfig>
     </I18nProvider>
-  )
-}
-
-function Loading() {
-  const { t } = useI18n()
-  return (
-    <div role="status" className="flex min-h-[60dvh] items-center justify-center">
-      <span className="h-10 w-10 animate-pulse rounded-full bg-linear-to-br from-lavender to-peach" />
-      <span className="sr-only">{t('loading')}</span>
-    </div>
   )
 }
 
