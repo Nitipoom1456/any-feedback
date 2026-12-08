@@ -15,5 +15,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom", "node"]
   },
-  "include": ["src", "apps-script/**/*.ts"]
+  "include": ["src", "apps-script/**/*.ts", "tests"]
 }
