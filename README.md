@@ -107,32 +107,65 @@ The Sheet itself stays private to you. Respondents only ever reach this endpoint
 
 ### After changing the script
 
-Push again, then publish a new version **on the same deployment** so the URL stays the same:
+Push the code, then publish a new version **on the same deployment** so the URL stays the same:
 
 ```bash
-cd apps-script && clasp push
+make clasp-push
+npx @google/clasp redeploy <DEPLOYMENT_ID> -d "what changed"
 ```
 
-**Deploy → Manage deployments** → select the deployment → ✏️ **Edit** → **Version: New version** → **Deploy**.
+`<DEPLOYMENT_ID>` is the part of the `/exec` URL between `/macros/s/` and `/exec` (`npx @google/clasp deployments` lists it too).
+Without `-V`, `redeploy` creates a new version and points the existing deployment at it.
 
-> Creating a *new* deployment instead gives a different URL, and the website would need rebuilding with it.
+In the editor instead: **Deploy → Manage deployments** → select the deployment → ✏️ **Edit** → **Version: New version** → **Deploy**.
+
+> Creating a *new* deployment gives a different URL, and the website would need a new release with it.
+
+The Apps Script side is never deployed from CI, so your clasp login (`~/.clasprc.json`) stays on your machine.
 
 ---
 
 ## 5. Host the website on Cloudflare Pages
 
-1. Push this repository to GitHub or GitLab.
-2. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, and pick the repo.
-3. Build settings:
-   - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-4. **Environment variables** (Production, and Preview if you use it):
-   - `VITE_APPS_SCRIPT_URL` = the `/exec` URL from step 4
-   - `NODE_VERSION` = `22`
-5. **Save and Deploy**.
+Work happens on `main`. Every push and pull request runs **CI** (tests, build, `npm audit`).
+Production changes only when you push a version tag: the **Release** workflow tests, builds and uploads `dist/` to Cloudflare Pages.
 
-The URL is baked in at build time. If you ever change `VITE_APPS_SCRIPT_URL`, run a new deployment in Cloudflare
-(**Deployments → … → Retry deployment**).
+### One-time setup
+
+1. **Cloudflare Pages project (Direct Upload)**
+   - **Workers & Pages → Create → Pages → Upload assets**. Do not use *Connect to Git*, which deploys on every push.
+   - Name the project (for example `any-feedback`) and upload a first build from your machine (`npm run build`, then the `dist` folder).
+2. **Cloudflare API token**
+   - **My Profile → API Tokens → Create Token → Custom token**.
+   - Permission: **Account → Cloudflare Pages → Edit**. Account resources: only your account.
+   - Note your **Account ID** (Workers & Pages overview, right-hand side).
+3. **GitHub environment** — repository **Settings → Environments → New environment** `production`:
+   - **Deployment branches and tags**: *Selected branches and tags* → add the tag rule `v*`.
+   - **Environment secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+   - **Environment variables**: `VITE_APPS_SCRIPT_URL` (the `/exec` URL, public anyway) and `CLOUDFLARE_PAGES_PROJECT` (the project name from step 1).
+4. **Protect release tags** — **Settings → Rules → Rulesets → New tag ruleset**, target `v*`, enable *Restrict deletions* and *Block force pushes*.
+5. Turn on **Dependabot alerts** and **security updates** under **Settings → Code security**.
+
+### Releasing
+
+```bash
+git push
+make release VERSION=v1.0.0
+```
+
+`make release` refuses unless you are on a clean `main` that matches `origin/main` and the tag is new. It then runs the tests and build,
+creates an annotated tag and pushes it. Follow the run under the repository's **Actions → Release**.
+
+The Release workflow stops early if `VITE_APPS_SCRIPT_URL` or `CLOUDFLARE_PAGES_PROJECT` is missing, and before uploading it checks that the
+built bundle really contains the Apps Script URL.
+
+### Rolling back
+
+Cloudflare: **Workers & Pages → your project → Deployments → … on an earlier deployment → Rollback to this deployment**.
+
+### Changing the Apps Script URL
+
+The URL is baked in at build time. Update the `VITE_APPS_SCRIPT_URL` environment variable in GitHub, then release a new version.
 
 ---
 
