@@ -2,6 +2,7 @@ import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { useCallback, useEffect, useState } from 'react'
 import { APPS_SCRIPT_URL } from './api/endpoint'
 import { submitFeedback, type Payload, type SubmitResult } from './api/submit'
+import { LoadingScreen } from './components/LoadingScreen'
 import { ModeToggle, type Mode } from './components/ModeToggle'
 import { SendOverlay } from './components/SendOverlay'
 import { Toast } from './components/Toast'
@@ -30,7 +31,7 @@ interface AppProps {
 }
 
 export default function App({ submit = defaultSubmit, configUrl = APPS_SCRIPT_URL }: AppProps) {
-  const config = useSiteConfig(configUrl)
+  const { config, ready } = useSiteConfig(configUrl)
   const [lang, setLang] = useState<Lang>('th')
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function App({ submit = defaultSubmit, configUrl = APPS_SCRIPT_UR
       <MotionConfig reducedMotion="user">
         <div className="min-h-dvh bg-white px-4 py-6 sm:py-12">
           <div className="mx-auto flex w-full max-w-md flex-col gap-5">
-            <Shell config={config} submit={submit} onLangChange={setLang} />
+            {ready ? <Shell config={config} submit={submit} onLangChange={setLang} /> : <LoadingScreen />}
           </div>
         </div>
       </MotionConfig>

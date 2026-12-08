@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import { defaults } from './content/defaults'
+import { CONFIG_GRACE_MS } from './hooks/useSiteConfig'
 
 const sheet = {
   ok: true,
@@ -20,10 +21,29 @@ beforeEach(() => {
   )
 })
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
-test('renders with the bundled defaults while the Sheet is still answering', () => {
-  render(<App configUrl="https://slow-1.example/exec" />)
+function renderPastLoading(url: string) {
+  vi.useFakeTimers()
+  render(<App configUrl={url} />)
+  act(() => vi.advanceTimersByTime(CONFIG_GRACE_MS))
+  vi.useRealTimers()
+}
+
+test('shows a loading screen while the Sheet is answering, then the Sheet content when it answers in time', async () => {
+  render(<App configUrl="https://fast-1.example/exec" />)
+  expect(screen.getByRole('status')).toHaveTextContent('แป๊บนึงนะ กำลังเตรียมคำถามให้…')
+  expect(screen.queryByRole('heading', { name: 'Anytime Feedback' })).toBeNull()
+  await act(async () => respond(sheet))
+  expect(screen.getByText('ทักทายจาก Sheet')).toBeInTheDocument()
+  expect(screen.queryByRole('status')).toBeNull()
+})
+
+test('shows the bundled defaults when the Sheet has not answered within the grace period', () => {
+  renderPastLoading('https://slow-1.example/exec')
   expect(screen.getByRole('heading', { name: 'Anytime Feedback' })).toBeInTheDocument()
   expect(screen.getByText(defaults.settings.greeting_th)).toBeInTheDocument()
   expect(screen.queryByRole('status')).toBeNull()
@@ -31,7 +51,7 @@ test('renders with the bundled defaults while the Sheet is still answering', () 
 
 test('swaps in the Sheet content when it arrives without losing a draft', async () => {
   const user = userEvent.setup()
-  render(<App configUrl="https://slow-2.example/exec" />)
+  renderPastLoading('https://slow-2.example/exec')
   await user.type(screen.getByLabelText('ชื่อที่จะให้ภูมิเห็น'), 'Mint')
   await user.type(screen.getByLabelText('ข้อความถึงภูมิ'), 'กำลังพิมพ์อยู่')
   await act(async () => respond(sheet))
@@ -43,7 +63,7 @@ test('swaps in the Sheet content when it arrives without losing a draft', async 
 
 test('keeps Deep talk questions and answers already in progress when the Sheet arrives', async () => {
   const user = userEvent.setup()
-  render(<App configUrl="https://slow-3.example/exec" />)
+  renderPastLoading('https://slow-3.example/exec')
   await user.click(screen.getByRole('radio', { name: 'Deep talk 💭' }))
   const question = screen.getByRole('heading', { level: 2 }).textContent
   await user.type(screen.getByLabelText('คำตอบของคุณ'), 'ตอบไปแล้ว')

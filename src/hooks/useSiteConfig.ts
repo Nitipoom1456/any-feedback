@@ -14,17 +14,27 @@ function loadConfig(url: string): Promise<SiteConfig> {
   return pending
 }
 
-export function useSiteConfig(url: string | undefined = APPS_SCRIPT_URL): SiteConfig {
-  const [config, setConfig] = useState<SiteConfig>(defaults)
+export const CONFIG_GRACE_MS = 2000
+
+export interface SiteConfigState {
+  config: SiteConfig
+  ready: boolean
+}
+
+export function useSiteConfig(url: string | undefined = APPS_SCRIPT_URL): SiteConfigState {
+  const [state, setState] = useState<SiteConfigState>({ config: defaults, ready: !url })
   useEffect(() => {
     if (!url) return
     let active = true
-    loadConfig(url).then((loaded) => {
-      if (active) setConfig(loaded)
+    const grace = setTimeout(() => setState((current) => ({ ...current, ready: true })), CONFIG_GRACE_MS)
+    loadConfig(url).then((config) => {
+      clearTimeout(grace)
+      if (active) setState({ config, ready: true })
     })
     return () => {
       active = false
+      clearTimeout(grace)
     }
   }, [url])
-  return config
+  return state
 }

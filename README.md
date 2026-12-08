@@ -171,7 +171,11 @@ The URL is baked in at build time. Update the `VITE_APPS_SCRIPT_URL` environment
 
 ## 6. Edit content in the Sheet, no redeploy needed
 
-The site loads its content from the Sheet on every visit. It shows the built-in copy straight away and switches to the Sheet's content when it arrives, usually within 3–5 seconds. Anything already typed is kept. If the Sheet hasn't answered within 15 seconds, the built-in copy stays.
+The site loads its content from the Sheet on every visit. It shows a short loading screen while it asks the Sheet:
+
+- If the Sheet answers within 2 seconds, the page opens straight onto the Sheet's content.
+- Otherwise the page opens with the built-in copy and switches to the Sheet's content when it arrives. Anything already typed is kept.
+- If the Sheet hasn't answered within 15 seconds, the built-in copy stays.
 
 | Tab | What to edit |
 |---|---|
