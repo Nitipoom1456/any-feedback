@@ -39,3 +39,21 @@ test('switching mode updates the toggle', async () => {
   await user.click(screen.getByRole('radio', { name: 'Deep talk 💭' }))
   expect(screen.getByRole('radio', { name: 'Deep talk 💭' })).toBeChecked()
 })
+
+test('Quick mode shows the name field, mascot and message box', async () => {
+  await renderApp()
+  expect(screen.getByLabelText('ชื่อที่จะให้ภูมิเห็น')).toHaveValue('')
+  expect(screen.getByRole('img', { name: 'น้องบล็อบ มาสคอตของภูมิ' })).toBeInTheDocument()
+  expect(screen.getByLabelText('ข้อความถึงภูมิ')).toBeInTheDocument()
+})
+
+test('switching language re-rolls the placeholder name but keeps a typed one', async () => {
+  const user = userEvent.setup()
+  await renderApp()
+  const input = screen.getByLabelText('ชื่อที่จะให้ภูมิเห็น')
+  await user.click(screen.getByRole('button', { name: /EN/ }))
+  expect(screen.getByLabelText('Name Poom will see').getAttribute('placeholder')).toMatch(/^[A-Z][a-z]+ [A-Z]/)
+  await user.type(input, 'Mint')
+  await user.click(screen.getByRole('button', { name: /TH/ }))
+  expect(screen.getByLabelText('ชื่อที่จะให้ภูมิเห็น')).toHaveValue('Mint')
+})

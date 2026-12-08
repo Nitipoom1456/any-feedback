@@ -1,9 +1,12 @@
+import { MotionConfig } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { ModeToggle, type Mode } from './components/ModeToggle'
 import { TopBar } from './components/TopBar'
 import type { Lang, SiteConfig } from './content/types'
+import { useNameState } from './hooks/useNameState'
 import { useSiteConfig } from './hooks/useSiteConfig'
 import { I18nProvider, useI18n } from './i18n/I18nContext'
+import { emptyQuickDraft, QuickForm, type QuickDraft } from './modes/QuickForm'
 
 export default function App() {
   const config = useSiteConfig()
@@ -15,11 +18,13 @@ export default function App() {
 
   return (
     <I18nProvider lang={lang}>
-      <div className="min-h-dvh bg-white px-4 py-6 sm:py-12">
-        <div className="mx-auto flex w-full max-w-md flex-col gap-5">
-          {config ? <Shell config={config} onLangChange={setLang} /> : <Loading />}
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-dvh bg-white px-4 py-6 sm:py-12">
+          <div className="mx-auto flex w-full max-w-md flex-col gap-5">
+            {config ? <Shell config={config} onLangChange={setLang} /> : <Loading />}
+          </div>
         </div>
-      </div>
+      </MotionConfig>
     </I18nProvider>
   )
 }
@@ -37,6 +42,8 @@ function Loading() {
 function Shell({ config, onLangChange }: { config: SiteConfig; onLangChange: (lang: Lang) => void }) {
   const { lang, pick } = useI18n()
   const [mode, setMode] = useState<Mode>('quick')
+  const [quickDraft, setQuickDraft] = useState<QuickDraft>(emptyQuickDraft)
+  const name = useNameState(config.names, lang)
   const deepAvailable = config.questions.length > 0
   const greeting = pick({ th: config.settings.greeting_th, en: config.settings.greeting_en })
 
@@ -47,6 +54,11 @@ function Shell({ config, onLangChange }: { config: SiteConfig; onLangChange: (la
         {greeting}
       </p>
       <ModeToggle mode={mode} deepAvailable={deepAvailable} onChange={setMode} />
+      <section className="rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
+        {mode === 'quick' && (
+          <QuickForm prompts={config.prompts} draft={quickDraft} onDraftChange={setQuickDraft} name={name} onSubmit={() => {}} />
+        )}
+      </section>
     </>
   )
 }
