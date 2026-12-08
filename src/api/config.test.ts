@@ -53,8 +53,8 @@ describe('fetchConfig', () => {
   test('gives up after 5 seconds and uses defaults', async () => {
     vi.useFakeTimers()
     const fetchImpl = vi.fn(
-      (_url: string, init: RequestInit) =>
-        new Promise<Response>((_, reject) => init.signal!.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))),
+      (_url: string | URL | Request, init?: RequestInit) =>
+        new Promise<Response>((_, reject) => init!.signal!.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))),
     )
     const pending = fetchConfig('https://x/exec', { fetchImpl })
     await vi.advanceTimersByTimeAsync(4999)
