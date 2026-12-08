@@ -6,6 +6,8 @@ import type { Lang, SiteConfig } from './content/types'
 import { useNameState } from './hooks/useNameState'
 import { useSiteConfig } from './hooks/useSiteConfig'
 import { I18nProvider, useI18n } from './i18n/I18nContext'
+import { createDeepDraft, type DeepDraft } from './modes/deepDraft'
+import { DeepTalk } from './modes/DeepTalk'
 import { emptyQuickDraft, QuickForm, type QuickDraft } from './modes/QuickForm'
 
 export default function App() {
@@ -43,7 +45,13 @@ function Shell({ config, onLangChange }: { config: SiteConfig; onLangChange: (la
   const { lang, pick } = useI18n()
   const [mode, setMode] = useState<Mode>('quick')
   const [quickDraft, setQuickDraft] = useState<QuickDraft>(emptyQuickDraft)
+  const [deepDraft, setDeepDraft] = useState<DeepDraft | null>(null)
   const name = useNameState(config.names, lang)
+
+  const changeMode = (next: Mode) => {
+    if (next === 'deep' && !deepDraft) setDeepDraft(createDeepDraft(config.questions))
+    setMode(next)
+  }
   const deepAvailable = config.questions.length > 0
   const greeting = pick({ th: config.settings.greeting_th, en: config.settings.greeting_en })
 
@@ -53,10 +61,13 @@ function Shell({ config, onLangChange }: { config: SiteConfig; onLangChange: (la
       <p className="text-[15px] leading-relaxed text-ink" lang={lang}>
         {greeting}
       </p>
-      <ModeToggle mode={mode} deepAvailable={deepAvailable} onChange={setMode} />
+      <ModeToggle mode={mode} deepAvailable={deepAvailable} onChange={changeMode} />
       <section className="rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
         {mode === 'quick' && (
           <QuickForm prompts={config.prompts} draft={quickDraft} onDraftChange={setQuickDraft} name={name} onSubmit={() => {}} />
+        )}
+        {mode === 'deep' && deepDraft && (
+          <DeepTalk pool={config.questions} draft={deepDraft} onDraftChange={setDeepDraft} name={name} onSubmit={() => {}} />
         )}
       </section>
     </>
