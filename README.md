@@ -176,6 +176,6 @@ Then publish `dist/`, for example with the official **Deploy to GitHub Pages** A
 
 - **Honeypot**: a hidden field that bots fill in. Such submissions get a fake "ok" and are never written.
 - **Rate limit**: at most 30 submissions a minute across the whole site, because Apps Script cannot see visitor IPs.
-- **Formula-injection guard**: any text starting with `=`, `+`, `-` or `@` is stored as plain text.
+- **Stored as typed**: every answer is written as plain text, so `=HYPERLINK(…)` stays text instead of a formula and `8/10` stays `8/10` instead of becoming a date.
 - **Validation**: the same rules run in the browser and on the server (`apps-script/validate.js`).
 - **30-second cooldown** in the browser after each successful send.

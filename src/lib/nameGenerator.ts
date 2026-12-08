@@ -1,6 +1,8 @@
 import type { Lang, NamePools } from '../content/types'
 import { localize } from '../i18n/localize'
 import { pickOne, type Rng } from './random'
+import { clampText } from './textLength'
+import { LIMITS } from './validation'
 
 export function generateName(pools: NamePools, lang: Lang, rng: Rng = Math.random): string {
   const coin = rng()
@@ -10,5 +12,5 @@ export function generateName(pools: NamePools, lang: Lang, rng: Rng = Math.rando
   const nounWord = pickOne(nounPool, rng)
   const noun = localize(nounWord, lang)
   const base = lang === 'th' ? `${noun}${adjective}` : `${adjective} ${noun}`
-  return nounWord.emoji ? `${base} ${nounWord.emoji}` : base
+  return clampText(nounWord.emoji ? `${base} ${nounWord.emoji}` : base, LIMITS.name)
 }

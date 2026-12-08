@@ -112,3 +112,18 @@ test('with motion allowed the bubble types the prompt out', () => {
     vi.useRealTimers()
   }
 })
+
+test('reports a submission that fails validation instead of silently doing nothing', async () => {
+  const onSubmit = vi.fn()
+  const onInvalid = vi.fn()
+  const name = { value: '', placeholder: 'x', setValue: () => {}, reroll: () => {}, reset: () => {}, resolved: () => 'n'.repeat(41) }
+  function BadName() {
+    const [draft, setDraft] = useState<QuickDraft>(emptyQuickDraft)
+    return <QuickForm prompts={[]} draft={draft} onDraftChange={setDraft} name={name} onSubmit={onSubmit} onInvalid={onInvalid} />
+  }
+  renderWithLang(<BadName />)
+  await userEvent.type(message(), 'hi')
+  await userEvent.click(send())
+  expect(onSubmit).not.toHaveBeenCalled()
+  expect(onInvalid).toHaveBeenCalledTimes(1)
+})

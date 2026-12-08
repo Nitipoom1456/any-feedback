@@ -146,3 +146,19 @@ test('in English it shows and submits the English question text', async () => {
   expect(payload.lang).toBe('en')
   expect(payload.answers.every((a) => a.text.startsWith('Question number'))).toBe(true)
 })
+
+test('reports a submission that fails validation instead of silently doing nothing', async () => {
+  const onSubmit = vi.fn()
+  const onInvalid = vi.fn()
+  const pool = [{ id: 'q01', th: 'ก'.repeat(301), en: 'x' }]
+  function LongQuestion() {
+    const [draft, setDraft] = useState<DeepDraft>(() => createDeepDraft(pool))
+    const name = useNameState(defaults.names, 'th')
+    return <DeepTalk pool={pool} draft={draft} onDraftChange={setDraft} name={name} onSubmit={onSubmit} onInvalid={onInvalid} />
+  }
+  renderWithLang(<LongQuestion />)
+  await answerAll(1)
+  await userEvent.click(screen.getByRole('button', { name: 'ส่ง' }))
+  expect(onSubmit).not.toHaveBeenCalled()
+  expect(onInvalid).toHaveBeenCalledTimes(1)
+})

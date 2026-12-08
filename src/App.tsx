@@ -122,6 +122,7 @@ function Shell({ config, submit, onLangChange }: ShellProps) {
   const blocked = flight !== null || cooldown.remaining > 0
   const sendLabel = cooldown.remaining > 0 ? t('cooldown', { seconds: cooldown.remaining }) : undefined
   const dismissToast = useCallback(() => setToast(null), [])
+  const reportInvalid = useCallback(() => setToast('errorGeneric'), [])
 
   return (
     <>
@@ -143,6 +144,7 @@ function Shell({ config, submit, onLangChange }: ShellProps) {
             onDraftChange={setQuickDraft}
             name={name}
             onSubmit={send}
+            onInvalid={reportInvalid}
             blocked={blocked}
             sendLabel={sendLabel}
           />
@@ -154,6 +156,7 @@ function Shell({ config, submit, onLangChange }: ShellProps) {
               onDraftChange={setDeepDraft}
               name={name}
               onSubmit={send}
+              onInvalid={reportInvalid}
               blocked={blocked}
               sendLabel={sendLabel}
             />

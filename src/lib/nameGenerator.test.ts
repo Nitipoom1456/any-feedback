@@ -47,6 +47,16 @@ describe('generateName', () => {
     expect(generateName(plain, 'en', sequence(0, 0, 0))).toBe('Kind Otter')
   })
 
+  test('never produces a name longer than 40 characters', () => {
+    const long: NamePools = {
+      adjective: [{ th: 'ก'.repeat(30), en: 'A'.repeat(30) }],
+      animal: [{ th: 'ข'.repeat(30), en: 'B'.repeat(30), emoji: '🦦' }],
+      dessert: [],
+    }
+    expect([...generateName(long, 'th')].length).toBe(40)
+    expect([...generateName(long, 'en')].length).toBe(40)
+  })
+
   test('uses the other noun pool when one is empty', () => {
     const onlyDessert: NamePools = { ...pools, animal: [] }
     expect(generateName(onlyDessert, 'en', sequence(0, 0, 0))).toBe('Kind Donut 🍩')

@@ -60,6 +60,20 @@ describe('doGet ?action=config', () => {
     expect(config.names.dessert[1]).toEqual({ th: 'โดนัท', en: 'Donut', emoji: '🍩' })
   })
 
+  test('serves only questions that a submission could pass validation with', () => {
+    const env = seeded()
+    const questions = env.spreadsheet.getSheetByName('Questions')!
+    questions.rows.push(['Q16', 'ผิดรูปแบบ', 'Bad id', true])
+    questions.rows.push(['q17', 'ก'.repeat(301), 'Too long', true])
+    questions.rows.push(['q18', 'ถาม', 'e'.repeat(301), true])
+    const config = parse(env.script.doGet({ parameter: { action: 'config' } }))
+    const ids = config.questions.map((q: { id: string }) => q.id)
+    expect(ids).not.toContain('Q16')
+    expect(ids).not.toContain('q17')
+    expect(ids).not.toContain('q18')
+    expect(ids).toHaveLength(15)
+  })
+
   test('never exposes notify_email or other private settings', () => {
     const env = seeded()
     env.spreadsheet.getSheetByName('Settings')!.rows.push(['api_secret', 'shh'])
@@ -120,7 +134,7 @@ describe('doPost', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0][0]).toBeInstanceOf(Date)
     expect((rows[0][0] as Date).toISOString()).toBe('2026-12-08T09:30:00.000Z')
-    expect(rows[0].slice(1)).toEqual(['นากใจดี 🦦', 'ขอบคุณนะ', 'th'])
+    expect(rows[0].slice(1)).toEqual(["'นากใจดี 🦦", "'ขอบคุณนะ", "'th"])
     expect(env.lock.waitLock).toHaveBeenCalledWith(10000)
     expect(env.lock.releaseLock).toHaveBeenCalledTimes(1)
     expect(env.lock.waitLock.mock.invocationCallOrder[0]).toBeLessThan(
@@ -133,11 +147,11 @@ describe('doPost', () => {
     expect(post(env, deepBody)).toEqual({ ok: true })
     const [row] = dataRows(env, 'DeepTalk')
     expect(row.slice(1)).toEqual([
-      'Kind Otter 🦦',
-      'q03', "What's something you'd like me to start doing?", 'More demos',
-      'q07', 'When did working with me feel stuck or frustrating?', 'Sprint 3',
+      "'Kind Otter 🦦",
+      "'q03", "'What's something you'd like me to start doing?", "'More demos",
+      "'q07", "'When did working with me feel stuck or frustrating?", "'Sprint 3",
       '', '', '', '', '', '',
-      'Thanks!', 'en',
+      "'Thanks!", "'en",
     ])
   })
 

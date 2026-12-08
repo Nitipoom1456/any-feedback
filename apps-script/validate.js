@@ -49,7 +49,7 @@ function validateSubmission(body, knownIds) {
 function sanitizeCell(value) {
   if (typeof value !== 'string') return value
   var trimmed = value.trim()
-  return /^[=+\-@\t\r]/.test(trimmed) ? "'" + trimmed : trimmed
+  return trimmed === '' ? '' : "'" + trimmed
 }
 
 function buildQuickRow(body, now) {

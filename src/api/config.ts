@@ -1,5 +1,7 @@
 import { defaults } from '../content/defaults'
 import type { NamePools, NameWord, Prompt, Question, Settings, SiteConfig } from '../content/types'
+import { textLength } from '../lib/textLength'
+import { LIMITS } from '../lib/validation'
 
 export const CONFIG_TIMEOUT_MS = 5000
 
@@ -23,9 +25,12 @@ function readSettings(raw: unknown): Settings {
   return settings
 }
 
+const isServableQuestion = (q: Question) =>
+  /^q\d+$/.test(q.id) && q.th !== '' && textLength(q.th) <= LIMITS.questionText && textLength(q.en) <= LIMITS.questionText
+
 function readQuestions(raw: unknown): Question[] | null {
   if (!Array.isArray(raw)) return null
-  return raw.filter(isRecord).map((q) => ({ id: str(q.id), th: str(q.th), en: str(q.en) })).filter((q) => q.id && q.th)
+  return raw.filter(isRecord).map((q) => ({ id: str(q.id), th: str(q.th), en: str(q.en) })).filter(isServableQuestion)
 }
 
 function readPrompts(raw: unknown): Prompt[] | null {

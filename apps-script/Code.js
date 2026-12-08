@@ -94,7 +94,7 @@ function readConfig(spreadsheet) {
   })
   var questions = readRows(spreadsheet, 'Questions')
     .filter(function (row) {
-      return row[3] === true && text(row[0]) && text(row[1])
+      return row[3] === true && isServableQuestion(text(row[0]), text(row[1]), text(row[2]))
     })
     .map(function (row) {
       return { id: text(row[0]), th: text(row[1]), en: text(row[2]) }
@@ -115,6 +115,10 @@ function readConfig(spreadsheet) {
     names[type].push(word)
   })
   return { ok: true, settings: settings, questions: questions, prompts: prompts, names: names }
+}
+
+function isServableQuestion(id, th, en) {
+  return /^q\d+$/.test(id) && th !== '' && charLength(th) <= LIMITS.questionText && charLength(en) <= LIMITS.questionText
 }
 
 function jsonResponse(payload) {

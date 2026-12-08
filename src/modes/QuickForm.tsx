@@ -25,11 +25,12 @@ interface QuickFormProps {
   onDraftChange: (draft: QuickDraft) => void
   name: NameState
   onSubmit: (payload: QuickPayload) => void
+  onInvalid?: () => void
   blocked?: boolean
   sendLabel?: string
 }
 
-export function QuickForm({ prompts, draft, onDraftChange, name, onSubmit, blocked = false, sendLabel }: QuickFormProps) {
+export function QuickForm({ prompts, draft, onDraftChange, name, onSubmit, onInvalid, blocked = false, sendLabel }: QuickFormProps) {
   const { lang, t, pick } = useI18n()
   const messageRef = useRef<HTMLTextAreaElement>(null)
   const localizedPrompts = useMemo(() => prompts.map(pick), [prompts, pick])
@@ -46,6 +47,7 @@ export function QuickForm({ prompts, draft, onDraftChange, name, onSubmit, block
     if (blocked) return
     const payload: QuickPayload = { mode: 'quick', name: name.resolved(), message: draft.message, lang, hp: draft.hp }
     if (validateSubmission(payload)) onSubmit(payload)
+    else onInvalid?.()
   }
 
   return (

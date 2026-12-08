@@ -17,11 +17,12 @@ interface DeepTalkProps {
   onDraftChange: (draft: DeepDraft) => void
   name: NameState
   onSubmit: (payload: DeepPayload) => void
+  onInvalid?: () => void
   blocked?: boolean
   sendLabel?: string
 }
 
-export function DeepTalk({ pool, draft, onDraftChange, name, onSubmit, blocked = false, sendLabel }: DeepTalkProps) {
+export function DeepTalk({ pool, draft, onDraftChange, name, onSubmit, onInvalid, blocked = false, sendLabel }: DeepTalkProps) {
   const { lang, t, pick } = useI18n()
   const total = draft.questions.length
   const onFinalStep = draft.step >= total
@@ -40,6 +41,7 @@ export function DeepTalk({ pool, draft, onDraftChange, name, onSubmit, blocked =
       message: draft.message,
     }
     if (validateSubmission(payload)) onSubmit(payload)
+    else onInvalid?.()
   }
 
   return (

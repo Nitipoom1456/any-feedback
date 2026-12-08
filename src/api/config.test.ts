@@ -79,6 +79,17 @@ describe('fetchConfig', () => {
     expect(config.names).toBe(defaults.names)
   })
 
+  test('drops questions that could never pass validation', async () => {
+    const questions = [
+      { id: 'q01', th: 'ถาม', en: 'Ask' },
+      { id: 'Q02', th: 'ถาม', en: 'Ask' },
+      { id: 'q03', th: 'ก'.repeat(301), en: 'Ask' },
+      { id: 'q04', th: 'ถาม', en: 'e'.repeat(301) },
+    ]
+    const config = await fetchConfig('https://x/exec', { fetchImpl: respond({ ...served, questions }) })
+    expect(config.questions.map((q) => q.id)).toEqual(['q01'])
+  })
+
   test('keeps an empty question list so Deep talk can be disabled', async () => {
     const config = await fetchConfig('https://x/exec', { fetchImpl: respond({ ...served, questions: [] }) })
     expect(config.questions).toEqual([])

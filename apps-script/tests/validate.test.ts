@@ -29,8 +29,16 @@ describe('sanitizeCell', () => {
     expect(sanitizeCell(input)).toBe("'=1")
   })
 
-  test('trims plain text and leaves it otherwise unchanged', () => {
-    expect(sanitizeCell('  สวัสดี 1+1=2  ')).toBe('สวัสดี 1+1=2')
+  test.each(['8/10', '10/10', '007', '50%', '2026-12-08', 'TRUE'])('stores %j as text so Sheets cannot turn it into a date or number', (input) => {
+    expect(sanitizeCell(input)).toBe(`'${input}`)
+  })
+
+  test('trims plain text and marks it as text', () => {
+    expect(sanitizeCell('  สวัสดี 1+1=2  ')).toBe("'สวัสดี 1+1=2")
+  })
+
+  test('leaves an empty string empty', () => {
+    expect(sanitizeCell('   ')).toBe('')
   })
 
   test('leaves non-string values untouched', () => {
@@ -44,7 +52,7 @@ describe('row builders', () => {
 
   test('quick row is timestamp, name, message, lang with every string sanitised', () => {
     const row = buildQuickRow({ mode: 'quick', name: ' =Otter ', message: ' hi ', lang: 'th' }, now)
-    expect(row).toEqual([now, "'=Otter", 'hi', 'th'])
+    expect(row).toEqual([now, "'=Otter", "'hi", "'th"])
   })
 
   test('deep row fills four question slots, leaving unused cells empty', () => {
@@ -62,12 +70,12 @@ describe('row builders', () => {
       now,
     )
     expect(row).toEqual([
-      now, 'Kind Otter 🦦',
-      'q03', 'Start doing?', 'demos',
-      'q07', 'Stuck?', "'@me",
+      now, "'Kind Otter 🦦",
+      "'q03", "'Start doing?", "'demos",
+      "'q07", "'Stuck?", "'@me",
       '', '', '',
       '', '', '',
-      'thanks', 'en',
+      "'thanks", "'en",
     ])
   })
 
